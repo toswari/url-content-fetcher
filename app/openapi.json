@@ -1,0 +1,488 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "URL Content Fetcher",
+    "description": "Fetch URL content and convert to markdown",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8086",
+      "description": "Local development server"
+    }
+  ],
+  "paths": {
+    "/": {
+      "get": {
+        "summary": "Root Endpoint",
+        "description": "Root endpoint with API information.",
+        "operationId": "root__get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "URL Content Fetcher API"
+                    },
+                    "endpoints": {
+                      "type": "object",
+                      "description": "Available API endpoints"
+                    },
+                    "documentation": {
+                      "type": "object",
+                      "description": "Documentation endpoints"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/fetch": {
+      "get": {
+        "summary": "Fetch Single URL (GET)",
+        "description": "Fetch a single URL and return its content as markdown.",
+        "operationId": "fetch_single_url_fetch_get",
+        "parameters": [
+          {
+            "name": "url",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uri",
+              "example": "https://example.com"
+            },
+            "description": "The URL to fetch"
+          },
+          {
+            "name": "timeout",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 30,
+              "example": 30
+            },
+            "description": "Request timeout in seconds"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UrlResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Fetch Single URL (POST)",
+        "description": "Fetch a single URL and return its content as markdown.",
+        "operationId": "fetch_single_url_post_fetch_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UrlRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UrlResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/fetch/batch": {
+      "post": {
+        "summary": "Fetch Multiple URLs",
+        "description": "Fetch multiple URLs and return their content as markdown.",
+        "operationId": "fetch_multiple_urls_fetch_batch_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MultiUrlRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MultiUrlResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/fetch/markdown": {
+      "get": {
+        "summary": "Fetch URL as Markdown (GET)",
+        "description": "Fetch a URL and return the content directly as markdown.",
+        "operationId": "fetch_url_markdown_fetch_markdown_get",
+        "parameters": [
+          {
+            "name": "url",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uri",
+              "example": "https://example.com"
+            },
+            "description": "The URL to fetch"
+          },
+          {
+            "name": "timeout",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 30,
+              "example": 30
+            },
+            "description": "Request timeout in seconds"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/markdown": {
+                "schema": {
+                  "type": "string",
+                  "example": "# Example Domain\n\nThis domain is for use in documentation..."
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Fetch URL as Markdown (POST)",
+        "description": "Fetch a URL and return the content directly as markdown.",
+        "operationId": "fetch_url_markdown_post_fetch_markdown_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UrlRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/markdown": {
+                "schema": {
+                  "type": "string",
+                  "example": "# Example Domain\n\nThis domain is for use in documentation..."
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/fetch/content": {
+      "get": {
+        "summary": "Fetch URL with application/markdown Content-Type (GET)",
+        "description": "Fetch a URL and return the content with application/markdown content type.",
+        "operationId": "fetch_url_content_type_fetch_content_get",
+        "parameters": [
+          {
+            "name": "url",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uri",
+              "example": "https://example.com"
+            },
+            "description": "The URL to fetch"
+          },
+          {
+            "name": "timeout",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 30,
+              "example": 30
+            },
+            "description": "Request timeout in seconds"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/markdown": {
+                "schema": {
+                  "type": "string",
+                  "example": "# Example Domain\n\nThis domain is for use in documentation..."
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Fetch URL with application/markdown Content-Type (POST)",
+        "description": "Fetch a URL and return the content with application/markdown content type.",
+        "operationId": "fetch_url_content_type_post_fetch_content_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UrlRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/markdown": {
+                "schema": {
+                  "type": "string",
+                  "example": "# Example Domain\n\nThis domain is for use in documentation..."
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/swagger/openapi.json": {
+      "get": {
+        "summary": "Get Static OpenAPI Specification",
+        "description": "Serve the static OpenAPI/Swagger specification file.",
+        "operationId": "get_openapi_spec_swagger_openapi_json_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "OpenAPI specification"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "UrlRequest": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "The URL to fetch",
+            "example": "https://example.com"
+          },
+          "timeout": {
+            "type": "integer",
+            "description": "Request timeout in seconds",
+            "default": 30,
+            "example": 30
+          }
+        },
+        "required": ["url"]
+      },
+      "UrlResponse": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "The fetched URL",
+            "example": "https://example.com"
+          },
+          "markdown": {
+            "type": "string",
+            "description": "The content converted to markdown",
+            "example": "# Example Domain\n\nThis domain is for use in documentation..."
+          },
+          "status_code": {
+            "type": "integer",
+            "description": "HTTP status code",
+            "example": 200
+          },
+          "success": {
+            "type": "boolean",
+            "description": "Whether the fetch was successful",
+            "example": true
+          },
+          "error": {
+            "type": "string",
+            "nullable": true,
+            "description": "Error message if failed",
+            "example": null
+          }
+        },
+        "required": ["url", "markdown", "status_code", "success"]
+      },
+      "MultiUrlRequest": {
+        "type": "object",
+        "properties": {
+          "urls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": "List of URLs to fetch",
+            "example": ["https://example.com", "https://example.org"]
+          },
+          "timeout": {
+            "type": "integer",
+            "description": "Request timeout in seconds",
+            "default": 30,
+            "example": 30
+          }
+        },
+        "required": ["urls"]
+      },
+      "MultiUrlResponse": {
+        "type": "object",
+        "properties": {
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UrlResponse"
+            },
+            "description": "List of fetch results"
+          }
+        },
+        "required": ["results"]
+      },
+      "HTTPError": {
+        "type": "object",
+        "properties": {
+          "detail": {
+            "type": "string",
+            "description": "Error description",
+            "example": "HTTP Error: 404 Not Found"
+          }
+        },
+        "required": ["detail"]
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "default",
+      "description": "Default endpoints"
+    }
+  ]
+}
